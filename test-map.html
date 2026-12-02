@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>测试地图渲染</title>
+    <style>
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+        #map { width: 800px; height: 600px; border: 1px solid #ccc; position: relative; }
+        .hex { position: absolute; width: 50px; height: 50px; background-color: rgba(255, 255, 255, 0.5); border: 1px solid #000; text-align: center; line-height: 50px; }
+        .unit { position: absolute; width: 40px; height: 40px; background-color: rgba(0, 0, 255, 0.5); border-radius: 50%; text-align: center; line-height: 40px; color: white; }
+    </style>
+</head>
+<body>
+    <h1>测试地图渲染</h1>
+    <div id="map"></div>
+    <div id="log"></div>
+    <script>
+        // 模拟view对象
+        const view = {
+            units: [
+                { id: "GE302", hex: "0137", side: "German", combat: 2, movement: 4 },
+                { id: "GE168", hex: "0136", side: "German", combat: 2, movement: 4 }
+            ]
+        };
+
+        // 模拟send_action函数
+        function send_action(cmd, arg) {
+            console.log('send_action:', cmd, arg);
+        }
+
+        // 导入play.js的核心功能
+        let mapData = null;
+        let unitsData = null;
+        let hexElements = {};
+        let unitElements = {};
+        let mapImage = null;
+        let coordToTileMap = null;
+        let ui = {};
+
+        // 初始化UI
+        ui.map = document.getElementById('map');
+        ui.log = document.getElementById('log');
+
+        function hexToPixel(q, r, radius, offX, offY) {
+            const sqrt3 = Math.sqrt(3);
+            const x = radius * sqrt3 * (q + r / 2) + offX;
+            const y = radius * 1.5 * r + offY;
+            return { x, y };
+        }
+
+        function buildCoordMap() {
+            if (!mapData || coordToTileMap) return;
+            coordToTileMap = new Map();
+            for (let tile of mapData.tiles) {
+                coordToTileMap.set(tile.coordID, tile);
+            }
+            console.log('Coord map built:', coordToTileMap.size, 'tiles');
+        }
+
+        function coordToHex(coord) {
+            if (!coordToTileMap) return null;
+            const tile = coordToTileMap.get(coord);
+            if (tile) {
+                return { q: tile.q, r: tile.r };
+            }
+            return null;
+        }
+
+        function renderMap() {
+            if (!mapData || !ui.map) return;
+
+            const { hexRadius, gOffX, gOffY, tiles } = mapData;
+
+            const grid = document.createElement('div');
+            grid.className = 'hex-grid';
+
+            const hexWidth = hexRadius * Math.sqrt(3);
+            const hexHeight = hexRadius * 2;
+
+            tiles.forEach(tile => {
+                const { q, r, coordID, layers } = tile;
+                const pos = hexToPixel(q, r, hexRadius, gOffX, gOffY);
+
+                const hex = document.createElement('div');
+                hex.className = 'hex';
+                hex.dataset.q = q;
+                hex.dataset.r = r;
+                hex.dataset.coord = coordID;
+
+                hex.style.width = hexWidth + 'px';
+                hex.style.height = hexHeight + 'px';
+                hex.style.left = (pos.x - hexWidth / 2) + 'px';
+                hex.style.top = (pos.y - hexHeight / 2) + 'px';
+
+                if (coordID) {
+                    hex.textContent = coordID;
+                }
+
+                grid.appendChild(hex);
+                hexElements[`${q},${r}`] = hex;
+            });
+
+            ui.map.appendChild(grid);
+            console.log('Map rendered:', tiles.length, 'tiles');
+        }
+
+        function renderUnits() {
+            if (!view || !view.units) return;
+            if (!mapData) return;
+
+            const { hexRadius, gOffX, gOffY } = mapData;
+            const hexWidth = hexRadius * Math.sqrt(3);
+            const size = hexWidth * 0.8;
+
+            view.units.forEach(unit => {
+                const hexCoord = coordToHex(unit.hex);
+                if (!hexCoord) {
+                    console.log('Unit hex not found:', unit.hex);
+                    return;
+                }
+
+                const pos = hexToPixel(hexCoord.q, hexCoord.r, hexRadius, gOffX, gOffY);
+                let unitEl = unitElements[unit.id];
+
+                if (!unitEl) {
+                    unitEl = document.createElement('div');
+                    unitEl.className = 'unit ' + (unit.side === 'German' ? 'unit-german' : 'unit-allied');
+                    unitEl.dataset.id = unit.id;
+                    unitEl.dataset.side = unit.side;
+                    unitEl.textContent = unit.id;
+
+                    ui.map.appendChild(unitEl);
+                    unitElements[unit.id] = unitEl;
+                }
+
+                unitEl.style.width = size + 'px';
+                unitEl.style.height = size + 'px';
+                unitEl.style.left = (pos.x - size / 2) + 'px';
+                unitEl.style.top = (pos.y - size / 2) + 'px';
+            });
+            console.log('Units rendered:', view.units.length, 'units');
+        }
+
+        function loadGameData() {
+            console.log('开始加载游戏数据...');
+            Promise.all([
+                fetch('chengpin.json')
+                    .then(r => {
+                        console.log('chengpin.json响应状态:', r.status);
+                        if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`);
+                        return r.json();
+                    })
+                    .catch(err => {
+                        console.error('chengpin.json加载失败:', err);
+                        throw err;
+                    }),
+                fetch('units.json')
+                    .then(r => {
+                        console.log('units.json响应状态:', r.status);
+                        if (!r.ok) throw new Error(`HTTP error! status: ${r.status}`);
+                        return r.json();
+                    })
+                    .catch(err => {
+                        console.error('units.json加载失败:', err);
+                        throw err;
+                    })
+            ])
+            .then(([map, units]) => {
+                console.log('游戏数据加载成功!');
+                console.log('地图数据:', map);
+                console.log('单位数据:', units);
+                mapData = {
+                    hexRadius: map.baseRadius,
+                    gOffX: map.gOffX,
+                    gOffY: map.gOffY,
+                    tiles: map.tiles,
+                    edges: map.edges || []
+                };
+                unitsData = units;
+                buildCoordMap();
+                renderMap();
+                renderUnits();
+            })
+            .catch(error => {
+                console.error('Error loading game data:', error);
+                ui.log.innerHTML += `<p style="color: red;">加载失败: ${error.message}</p>`;
+            });
+        }
+
+        // 加载游戏数据
+        loadGameData();
+    </script>
+</body>
+</html>

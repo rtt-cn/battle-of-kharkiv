@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta name="viewport" content="width=device-width, height=device-height, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover">
+<meta name="theme-color" content="#444">
+<meta charset="UTF-8">
+<title>哈尔科夫攻防战</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/common/client.css">
+<link rel="stylesheet" href="play.css">
+<script defer src="/common/client.js"></script>
+<script defer src="alert.js"></script>
+<script defer src="play.js"></script>
+</head>
+<body>
+
+<header>
+	<div id="toolbar">
+		<details>
+			<summary><img src="/images/cog.svg"></summary>
+			<menu>
+				<li><a href="info/rules.html" target="_blank">规则</a>
+				<li class="separator">
+			</menu>
+		</details>
+		<button id="crt_button" onclick="toggle_crt()" title="火力表"><img src="/images/pointy-sword.svg"></button>
+		<button id="victory_button" onclick="toggle_victory()" title="胜利点数"><img src="/images/flying-flag.svg"></button>
+		<button id="reinforcements_button" onclick="toggle_reinforcements()" title="增援轨道"><img src="/images/cycle.svg"></button>
+		<button id="eliminated_button" onclick="toggle_eliminated()" title="被歼灭单位"><img src="/images/hasty-grave.svg"></button>
+		<button id="hide_units_button" onclick="toggle_units_visibility()" title="隐藏单位（查看地形）">👁️</button>
+		<button id="alert_button" onclick="toggle_alert_mode()" title="提醒对手（点击后点地图）">🔔</button>
+	</div>
+</header>
+
+<div id="crt_dialog" class="dialog" hidden>
+	<div class="dialog_header">火力表 CRT</div>
+	<div class="dialog_x" onclick="toggle_crt()">✖</div>
+	<div class="dialog_body">
+		<img src="images/CRT.png" style="max-width: 100%; height: auto;">
+	</div>
+</div>
+
+<div id="victory_dialog" class="dialog" hidden>
+	<div class="dialog_header">胜利点数</div>
+	<div class="dialog_x" onclick="toggle_victory()">✖</div>
+	<div class="dialog_body">
+		<div id="victory_content"></div>
+	</div>
+</div>
+
+<div id="reinforcements_dialog" class="dialog" hidden>
+	<div class="dialog_header">增援轨道</div>
+	<div class="dialog_x" onclick="toggle_reinforcements()">✖</div>
+	<div class="dialog_body">
+		<div id="reinforcements_content"></div>
+	</div>
+</div>
+
+<div id="eliminated_dialog" class="dialog" hidden>
+	<div class="dialog_header">被歼灭单位</div>
+	<div class="dialog_x" onclick="toggle_eliminated()">✖</div>
+	<div class="dialog_body">
+		<div id="eliminated_content"></div>
+	</div>
+</div>
+
+<aside>
+	<div id="roles">
+		<div class="role" id="role_German">
+			<div class="role_name">德军</div>
+			<div class="role_stat" id="german_score"></div>
+			<div class="role_user"></div>
+		</div>
+		<div class="role" id="role_Allied">
+			<div class="role_name">苏军</div>
+			<div class="role_stat" id="allied_score"></div>
+			<div class="role_user"></div>
+		</div>
+	</div>
+	<div id="turn_info"></div>
+	<div id="log"></div>
+</aside>
+
+<main data-min-zoom="0.2" data-max-zoom="5">
+	<div id="mapwrap">
+		<div id="map">
+		</div>
+	</div>
+</main>
+
+<footer id="status"></footer>
+
+</body>
+</html>

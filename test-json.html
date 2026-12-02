@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>JSON测试</title>
+</head>
+<body>
+    <h1>JSON文件测试</h1>
+    <div id="result"></div>
+    <script>
+        async function testJSON() {
+            const resultDiv = document.getElementById('result');
+            try {
+                // 测试chengpin.json
+                resultDiv.innerHTML += '<h2>测试chengpin.json</h2>';
+                const chengpinResponse = await fetch('chengpin.json');
+                if (!chengpinResponse.ok) {
+                    throw new Error(`HTTP error! status: ${chengpinResponse.status}`);
+                }
+                const chengpinData = await chengpinResponse.json();
+                resultDiv.innerHTML += '<p>chengpin.json加载成功！</p>';
+                resultDiv.innerHTML += `<p>baseRadius: ${chengpinData.baseRadius}</p>`;
+                resultDiv.innerHTML += `<p>tiles数量: ${chengpinData.tiles.length}</p>`;
+            } catch (error) {
+                resultDiv.innerHTML += `<p style="color: red;">chengpin.json加载失败: ${error.message}</p>`;
+            }
+
+            try {
+                // 测试units.json
+                resultDiv.innerHTML += '<h2>测试units.json</h2>';
+                const unitsResponse = await fetch('units.json');
+                if (!unitsResponse.ok) {
+                    throw new Error(`HTTP error! status: ${unitsResponse.status}`);
+                }
+                const unitsData = await unitsResponse.json();
+                resultDiv.innerHTML += '<p>units.json加载成功！</p>';
+                resultDiv.innerHTML += `<p>德军单位数量: ${unitsData.german.length}</p>`;
+            } catch (error) {
+                resultDiv.innerHTML += `<p style="color: red;">units.json加载失败: ${error.message}</p>`;
+            }
+        }
+
+        testJSON();
+    </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>测试chengpin.json</title>
+</head>
+<body>
+    <h1>测试chengpin.json文件</h1>
+    <div id="result"></div>
+    <script>
+        async function testChengpin() {
+            const resultDiv = document.getElementById('result');
+            try {
+                resultDiv.innerHTML += '<h2>测试chengpin.json</h2>';
+                const response = await fetch('chengpin.json');
+                resultDiv.innerHTML += `<p>响应状态: ${response.status}</p>`;
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                resultDiv.innerHTML += '<p style="color: green;">chengpin.json加载成功！</p>';
+                resultDiv.innerHTML += `<p>baseRadius: ${data.baseRadius}</p>`;
+                resultDiv.innerHTML += `<p>gOffX: ${data.gOffX}</p>`;
+                resultDiv.innerHTML += `<p>gOffY: ${data.gOffY}</p>`;
+                resultDiv.innerHTML += `<p>tiles数量: ${data.tiles.length}</p>`;
+                if (data.tiles.length > 0) {
+                    resultDiv.innerHTML += '<h3>第一个瓦片信息:</h3>';
+                    resultDiv.innerHTML += `<p>coordID: ${data.tiles[0].coordID}</p>`;
+                    resultDiv.innerHTML += `<p>q: ${data.tiles[0].q}</p>`;
+                    resultDiv.innerHTML += `<p>r: ${data.tiles[0].r}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML += `<p style="color: red;">加载失败: ${error.message}</p>`;
+                console.error('Error:', error);
+            }
+        }
+
+        testChengpin();
+    </script>
+</body>
+</html>
